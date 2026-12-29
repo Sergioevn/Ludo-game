@@ -1,0 +1,9 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Aggiorno il gioco</title>
+<body style="background:#05060f;color:#fff4d7;font:bold 18px monospace;display:grid;place-items:center;height:100dvh;margin:0">Aggiorno il gioco…<script>
+(async()=>{
+ // toglie solo i file salvati di questo gioco; i progressi restano
+ try{const r=await navigator.serviceWorker?.getRegistration('./');if(r)await r.unregister()}catch{}
+ try{for(const k of await caches.keys())if(k.startsWith('ludo-demo-'))await caches.delete(k)}catch{}
+ try{await Promise.all(['./','index.html','ingresso.js','battle-v7.js','battle-v6.css','corsa.html','corsa.js','volo.html','volo-cinema.js'].map(f=>fetch(f,{cache:'reload'})))}catch{}
+ location.replace('./?v='+Date.now())
+})()</script></body></html>
