@@ -17,3 +17,8 @@ Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan
 - Per adottarla: volo.html e corsa.html devono caricare volo-cinema.js al posto di volo.js; aggiungere il file ad `assets` e cambiare `version` in sw.js.
 - Per tornare indietro: rimettere volo.js in quei due file (commit git 1b815ee) e cambiare `version`.
 - Luce della versione cinema: sole a 10 gradi, tramonto da 11 s, notte da 21 s con luna, stelle, finestre e lanterne. I tempi sono in `sky(t)` dentro src/cinema.js.
+
+## Aggiornamento 17 · Schermata di ingresso
+
+- `ingresso.js`, caricato solo da index.html: notte su Napoli, il Vesuvio disegna uno spicchio di pizza, titolo e transizione verso il gioco. Frasi in `TXT`, tempi in `CUE`. Non compare al ritorno in palestra (index.html#palestra).
+- Per toglierla: eliminare la riga con ingresso.js da index.html e da sw.js, poi cambiare `version`.

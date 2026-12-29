@@ -1,4 +1,4 @@
-# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-16)
+# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-17)
 
 Questa è la versione di riferimento: riparti da questi file, non dallo ZIP precedente.
 È la stessa pubblicata nel repo Sergioevn/Ludo-game. I file ora stanno nella cartella principale, non più in dist/.
@@ -53,3 +53,8 @@ Per provare direttamente il volo, apri volo.html dal server locale. Per provare 
 ## Aggiornamento 16
 
 - corsa.html e volo.html usano volo-cinema.js. volo-cinema.html resta la pagina con Misura e Registra.
+
+## Aggiornamento 17 · Schermata di ingresso
+
+- `ingresso.js`, caricato solo da index.html: notte su Napoli, il Vesuvio disegna uno spicchio di pizza, titolo e transizione verso il gioco. Frasi in `TXT`, tempi in `CUE`. Non compare al ritorno in palestra (index.html#palestra).
+- Per toglierla: eliminare la riga con ingresso.js da index.html e da sw.js, poi cambiare `version`.
