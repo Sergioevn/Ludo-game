@@ -13,7 +13,7 @@ const TXT = {
   discesa: 'Si scende… non sbirciare!',
   fineLuogo: 'CAIAZZO',
   fineTitolo: 'Pepe in Grani',
-  fine: 'Ludo, dopo tutte queste pizze virtuali, direi che è ora di assaggiarle davvero. Ti regalo una degustazione per noi due. ♥',
+  fine: 'Buon Natale amore ❤️',
   ancora: 'Rivola', palestra: 'Palestra'
 };
 const DUR = 34, DIVE = 29.5, SPEED = 26;

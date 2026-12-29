@@ -1,4 +1,4 @@
-# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-14)
+# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-15)
 
 Questa è la versione di riferimento: riparti da questi file, non dallo ZIP precedente.
 È la stessa pubblicata nel repo Sergioevn/Ludo-game. I file ora stanno nella cartella principale, non più in dist/.
@@ -37,3 +37,7 @@ forno.html, forno.js, art/pik-side.png, art/lugia.png, art/cielo.webp
 - `LEGGIMI.md` — Aggiornati la versione, la descrizione del volo e questo elenco.
 
 Per provare direttamente il volo, apri volo.html dal server locale. Per provare la transizione automatica, completa corsa.html. Il caricamento dei file sul sito resta separato.
+
+## Aggiornamento 15
+
+- Frase finale sotto «Pepe in Grani»: «Buon Natale amore ❤️» (`TXT.fine` in `src/volo.src.js`, `volo.js` ricompilato).
