@@ -41,3 +41,10 @@ Per provare direttamente il volo, apri volo.html dal server locale. Per provare 
 ## Aggiornamento 15
 
 - Frase finale sotto «Pepe in Grani»: «Buon Natale amore ❤️» (`TXT.fine` in `src/volo.src.js`, `volo.js` ricompilato).
+
+## Prova grafica «cinema» (separata dal regalo)
+
+- Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. Il gioco non la usa: volo.js e sw.js sono quelli della versione 15.
+- Per compilare: npm i three esbuild mp4-muxer && npx esbuild src/volo-cinema.src.js --bundle --minify --format=iife --outfile=volo-cinema.js
+- Per adottarla: volo.html e corsa.html devono caricare volo-cinema.js al posto di volo.js; aggiungere il file ad `assets` e cambiare `version` in sw.js.
+- Per tornare indietro: rimettere volo.js in quei due file (tag git v15-classica) e cambiare `version`.
