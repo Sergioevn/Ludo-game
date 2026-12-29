@@ -1,0 +1,39 @@
+# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-14)
+
+Questa è la versione di riferimento: riparti da questi file, non dallo ZIP precedente.
+È la stessa pubblicata nel repo Sergioevn/Ludo-game. I file ora stanno nella cartella principale, non più in dist/.
+
+## Modifiche fatte
+1. Percorso consecutivo (battle-v7.js). Battuto ActonMan, Ludo cammina da sola fino a Ciro Salvo e parte la corsa. Durante la camminata (variabile `guided`) i tocchi sono ignorati. Le medaglie sono 2.
+2. ActonMan (`rivals`): Impennata 16, «Uè frá, che c’hai n’euro?» 12, Quattro schiaffoni 28, «Che ha’ rett?» 18.
+3. Corsa con Snorlax (corsa.js): 11 PS (`FOE`, erano 14), ricarica 2,3 s (`CHARGE`, era 2,85), mirino più tollerante, difficoltà che cala dopo ogni sconfitta, comandi anche con striscia e tocco. Dopo la vittoria parte il volo nella stessa pagina.
+4. Volo rifatto in 3D (volo.js, sorgente src/volo.src.js): 34 secondi in profondità su Lugia con Ludo in sella. Niente anelli, non si perde, nessun indizio sulla meta. Musica originale sintetizzata.
+5. Finale: nuvola, tavolo, insegna, poi la dedica.
+6. Gino Sorbillo ora serve solo per rivolare.
+
+## File tolti
+forno.html, forno.js, art/pik-side.png, art/lugia.png, art/cielo.webp
+
+## Regole per chi modifica
+- Non toccare volo.js a mano: è compilato. Modifica src/volo.src.js (testi in `TXT`) e ricompila:
+  npm i three esbuild && npx esbuild src/volo.src.js --bundle --minify --format=iife --outfile=volo.js
+- A ogni rilascio cambia `version` in sw.js e controlla l'elenco `assets`.
+- Solo percorsi relativi. Non svelare la meta prima del finale.
+- Prova in locale: python -m http.server 8000 --bind 127.0.0.1
+
+## Ancora da fare
+- Nuove frasi di Snorlax.
+- Idea proposta: frase tra le stelle e lanterne a forma di cuore prima della discesa.
+- Prova su un telefono vero.
+
+## Aggiornamento 14 · File cambiati rispetto a Ludo-game 2.zip
+
+- `src/volo.src.js` — Modello 3D di Lugia costruito in codice, ali articolate con cinque dita, coda flessibile, placche dorsali, Ludo seduta, inquadratura adattata agli schermi verticali. Se WebGL2 non è disponibile, Canvas 2D disegna lo stesso modello con fondale semplificato.
+- `volo.js` — File ricompilato da sorgente con Three.js 0.188.0 ed esbuild 0.28.2.
+- `corsa.js` — Dialogo dopo la vittoria contro Snorlax.
+- `battle-v7.js` — Dialogo di Gino per il volo successivo.
+- `sw.js` — Cache aggiornata a ludo-demo-14. Il modello è incluso nel codice e non richiede file esterni.
+- `CLAUDE.md` — Aggiornate le note per lo sviluppo.
+- `LEGGIMI.md` — Aggiornati la versione, la descrizione del volo e questo elenco.
+
+Per provare direttamente il volo, apri volo.html dal server locale. Per provare la transizione automatica, completa corsa.html. Il caricamento dei file sul sito resta separato.

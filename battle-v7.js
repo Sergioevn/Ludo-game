@@ -129,7 +129,7 @@ function interact(){
  return talk('CIRO SALVO',second()?['Ci riproviamo? Ho fatto il pieno al motorino di Snorlax!']:['Ludo, Snorlax si è portato via pure la tua pizza!','Presto, manda Pikachu a riprenderlo!'],()=>{save();location.href='./corsa.html'});
  case 'gino':
  if(!second())return talk('GINO SORBILLO',[won?'Prima raggiungi Ciro Salvo, sulla destra.':'Prima devi battere Ciro Oliva.']);
- return talk('GINO SORBILLO',['Zefira ti aspetta sul tetto. Pronta a ripartire?'],()=>{save();location.href='./volo.html'});
+ return talk('GINO SORBILLO',['Lugia ti aspetta sul tetto. Pronta a ripartire?'],()=>{save();location.href='./volo.html'});
  case 'ciro':return talk('CIRO OLIVA',won?['Una rivincita? ActonMan si è già rimesso gli occhiali.']:['Ludo! Per due, giusto?','Prima però devi convincere il mio aiutante. Ha quattro mani e non ne dà una.','Vai, ActonMan!'],startBattle);
  default:hint()
  }

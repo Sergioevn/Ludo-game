@@ -68,7 +68,7 @@ window.onkeydown=e=>{
 function tick(d){
  if(state==='finish'){
  end+=d;shock=Math.max(0,shock-d);flash-=d;
- if(end>1.55){beep(530,1060,.4);panel('win','Consegna riuscita!','Il motorino si è ingolfato e Snorlax dorme sul manubrio. Ludo, sali sul tetto: Gino ti presta Zefira. Lei sa dove portarti!','Si vola!');flyTimer=setTimeout(takeOff,5200)}
+ if(end>1.55){beep(530,1060,.4);panel('win','Consegna riuscita!','Il motorino si è ingolfato e Snorlax dorme sul manubrio. Ludo, sali sul tetto: Gino ti presta Lugia. Sa dove portarti!','Si vola!');flyTimer=setTimeout(takeOff,5200)}
  return
  }
  if(state!=='run')return;
