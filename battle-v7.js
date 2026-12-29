@@ -198,9 +198,9 @@ async function startBattle(){stopControls();dialog=null;
  }scene='battle';phase='pick';armed=-1;exchange=null;choice=turn=0;foe=68;partyStats=team.map(m=>({hp:72,pp:m.moves.map(a=>a[2]),boost:0}));({hp,pp,boost}=partyStats[active]);fx='';beep(170,.3,670);draw();describe()}
 const rivals=[
  {name:'Impennata',damage:16},
- {name:'Ma tu sai chi so’ io?',damage:12},
+ {name:'Uè frá, che c’hai n’euro?',damage:12},
  {name:'Quattro schiaffoni',damage:28},
- {name:'Fratè, tutto a posto?',damage:18}
+ {name:'Che ha’ rett?',damage:18}
 ];
 let armed=-1,phase='pick',exchange=null,anim=0;
 const shortMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

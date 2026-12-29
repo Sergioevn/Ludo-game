@@ -8,4 +8,4 @@ Percorso: index.html (Posillipo → palestra → ActonMan) → corsa.html (Snorl
   Ricompila: `npm i three esbuild && npx esbuild src/volo.src.js --bundle --minify --format=iife --outfile=volo.js`
 - A ogni rilascio cambia `version` in `sw.js`. Percorsi sempre relativi.
 
-Prossimo passo: ricevere da Sergio le nuove frasi di ActonMan e Snorlax.
+Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan sono fatte), nome della creatura e frase tra le stelle.
