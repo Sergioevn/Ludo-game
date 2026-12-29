@@ -1,4 +1,4 @@
-# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-15)
+# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-16)
 
 Questa è la versione di riferimento: riparti da questi file, non dallo ZIP precedente.
 È la stessa pubblicata nel repo Sergioevn/Ludo-game. I file ora stanno nella cartella principale, non più in dist/.
@@ -42,10 +42,14 @@ Per provare direttamente il volo, apri volo.html dal server locale. Per provare 
 
 - Frase finale sotto «Pepe in Grani»: «Buon Natale amore ❤️» (`TXT.fine` in `src/volo.src.js`, `volo.js` ricompilato).
 
-## Prova grafica «cinema» (separata dal regalo)
+## Prova grafica «cinema» (dalla versione 16 è nel gioco)
 
-- Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. Il gioco non la usa: volo.js e sw.js sono quelli della versione 15.
+- Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. volo.js resta solo come versione classica di riserva.
 - Per compilare: npm i three esbuild mp4-muxer && npx esbuild src/volo-cinema.src.js --bundle --minify --format=iife --outfile=volo-cinema.js
 - Per adottarla: volo.html e corsa.html devono caricare volo-cinema.js al posto di volo.js; aggiungere il file ad `assets` e cambiare `version` in sw.js.
 - Per tornare indietro: rimettere volo.js in quei due file (commit git 1b815ee) e cambiare `version`.
 - Luce della versione cinema: sole a 10 gradi, tramonto da 11 s, notte da 21 s con luna, stelle, finestre e lanterne. I tempi sono in `sky(t)` dentro src/cinema.js.
+
+## Aggiornamento 16
+
+- corsa.html e volo.html usano volo-cinema.js. volo-cinema.html resta la pagina con Misura e Registra.

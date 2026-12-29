@@ -10,9 +10,9 @@ Percorso: index.html (Posillipo → palestra → ActonMan) → corsa.html (Snorl
 
 Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan sono fatte), eventuale frase tra le stelle.
 
-## Prova grafica «cinema» (separata dal regalo)
+## Prova grafica «cinema» (dalla versione 16 è nel gioco)
 
-- Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. Il gioco non la usa: volo.js e sw.js sono quelli della versione 15.
+- Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. volo.js resta solo come versione classica di riserva.
 - Per compilare: npm i three esbuild mp4-muxer && npx esbuild src/volo-cinema.src.js --bundle --minify --format=iife --outfile=volo-cinema.js
 - Per adottarla: volo.html e corsa.html devono caricare volo-cinema.js al posto di volo.js; aggiungere il file ad `assets` e cambiare `version` in sw.js.
 - Per tornare indietro: rimettere volo.js in quei due file (commit git 1b815ee) e cambiare `version`.

@@ -58,9 +58,9 @@ const keys = [
   { t: 99, top: C('#080d2c'), mid: C('#1b2560'), hor: C('#45508f'), sun: C('#c9d6ff'), light: C('#6f82c8'), amb: C('#343d78'), cloud: C('#7484c4'), shade: C('#262e62'), sea: C('#111a46') }];
 const U = { time: { value: 0 }, night: { value: 0 }, sunDir: { value: new THREE.Vector3() }, sunY: { value: 0 }, fogD: { value: .0052 } };
 for (const k of ['top', 'mid', 'hor', 'sun', 'light', 'amb', 'cloud', 'shade', 'sea']) U[k] = { value: new THREE.Color() };
-const REF = [{ hor: C('#edb385'), mid: C('#99a8c7'), light: C('#ffcf9a'), amb: C('#6f7fb0'), sun: C('#ffd9a0'), sea: C('#1d6285'), cloud: C('#fff0dc') },
-  { hor: C('#f08a5c'), mid: C('#8b5a90'), light: C('#ff9d6c'), amb: C('#6a5c98'), sun: C('#ff9a62'), sea: C('#33417c'), cloud: C('#eaa595') },
-  { hor: C('#4a5796'), mid: C('#28346f'), light: C('#7587c9'), amb: C('#39457f'), sun: C('#c9d6ff'), sea: C('#101a42'), cloud: C('#8c9cd6') }], tmpC = new THREE.Color();
+const REF = [{ top: C('#4a72c4'), shade: C('#bf8fb8'), hor: C('#edb385'), mid: C('#99a8c7'), light: C('#ffcf9a'), amb: C('#6f7fb0'), sun: C('#ffd9a0'), sea: C('#1d6285'), cloud: C('#fff0dc') },
+  { top: C('#3a3578'), shade: C('#7a4d88'), hor: C('#f08a5c'), mid: C('#8b5a90'), light: C('#ff9d6c'), amb: C('#6a5c98'), sun: C('#ff9a62'), sea: C('#33417c'), cloud: C('#eaa595') },
+  { top: C('#080d2c'), shade: C('#262e62'), hor: C('#4a5796'), mid: C('#28346f'), light: C('#7587c9'), amb: C('#39457f'), sun: C('#c9d6ff'), sea: C('#101a42'), cloud: C('#8c9cd6') }], tmpC = new THREE.Color();
 function palette(t) {
   const K = sky(t), a = smooth(11.5, 17, t), b = K.night, dl = K.moon ? K.moonLight : K.dayLight;
   for (const k in REF[0]) U[k].value.copy(REF[0][k]).lerp(REF[1][k], a).lerp(REF[2][k], b);
@@ -507,7 +507,7 @@ let fpsEl = null;
 // ---------- strumenti della pagina di prova: cronometro e registrazione ----------
 function makeTools() {
   const css = document.createElement('style'); css.textContent = `#lab{position:fixed;z-index:60;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;align-items:center;font:bold 12px ui-monospace,monospace;color:#fff}#lab button,#lab a{font:inherit;color:#192041;background:#fff3d4;border:2px solid #192041;border-radius:8px;padding:7px 9px;text-decoration:none}#lab span{background:#192041cc;padding:6px 8px;border-radius:8px}#tab{position:fixed;z-index:70;inset:auto 10px 14px;background:#fff3d4;color:#192041;border:4px solid #192041;border-radius:14px;padding:12px;font:13px/1.5 ui-monospace,monospace;max-height:80vh;overflow:auto;white-space:pre-wrap}#tab table{width:100%;border-collapse:collapse}#tab td,#tab th{text-align:right;padding:2px 3px;border-bottom:1px solid #19204122}#tab td:first-child,#tab th:first-child{text-align:left}#tab button{font:bold 14px ui-monospace,monospace;margin-top:9px;padding:8px 12px;background:#ffcd42;border:3px solid #192041;border-radius:9px;color:inherit}`; document.head.append(css);
-  const lab = document.createElement('div'); lab.id = 'lab'; lab.innerHTML = '<span>– fps</span><button>Misura</button><button>Registra</button><a href="volo.html">Classica</a>'; document.body.append(lab);
+  const lab = document.createElement('div'); lab.id = 'lab'; lab.innerHTML = '<span>– fps</span><button>Misura</button><button>Registra</button><a href="index.html">Gioco</a>'; document.body.append(lab);
   fpsEl = lab.firstChild; const [bm, br] = lab.querySelectorAll('button');
   const sheet = html => { document.getElementById('tab')?.remove(); const d = document.createElement('div'); d.id = 'tab'; d.innerHTML = html; const b = document.createElement('button'); b.textContent = 'Chiudi'; b.onclick = () => d.remove(); d.append(b); document.body.append(d); return d; };
   const busy = f => async () => { if (!W3?.cine || REC) return; bm.disabled = br.disabled = true; const s = state, wasT = T; state = 'off'; await new Promise(r => setTimeout(r, 120)); try { await f(); } catch (e) { sheet('Non riuscito: ' + e.message); } REC = false; bm.disabled = br.disabled = false; T = wasT; W3.cine.reset(); state = s; if (s !== 'end') loop(); };
