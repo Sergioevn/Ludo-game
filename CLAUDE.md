@@ -15,4 +15,5 @@ Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan
 - Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. Il gioco non la usa: volo.js e sw.js sono quelli della versione 15.
 - Per compilare: npm i three esbuild mp4-muxer && npx esbuild src/volo-cinema.src.js --bundle --minify --format=iife --outfile=volo-cinema.js
 - Per adottarla: volo.html e corsa.html devono caricare volo-cinema.js al posto di volo.js; aggiungere il file ad `assets` e cambiare `version` in sw.js.
-- Per tornare indietro: rimettere volo.js in quei due file (tag git v15-classica) e cambiare `version`.
+- Per tornare indietro: rimettere volo.js in quei due file (commit git 1b815ee) e cambiare `version`.
+- Luce della versione cinema: sole a 10 gradi, tramonto da 11 s, notte da 21 s con luna, stelle, finestre e lanterne. I tempi sono in `sky(t)` dentro src/cinema.js.

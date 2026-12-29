@@ -2,7 +2,7 @@
 // VERSIONE CINEMA (di prova). Il modello di Lugia, le animazioni, la musica e il finale sono quelli di volo.src.js.
 // Si ricompila con: npx esbuild src/volo-cinema.src.js --bundle --minify --format=iife --outfile=volo-cinema.js
 import * as THREE from 'three';
-import { cinema, bakeSunMap, SUN, SUNVIS } from './cinema.js';
+import { cinema, bakeSunMap, SUNVIS, SH, sky, MOON } from './cinema.js';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 THREE.ColorManagement.enabled = false;
 
@@ -58,14 +58,16 @@ const keys = [
   { t: 99, top: C('#080d2c'), mid: C('#1b2560'), hor: C('#45508f'), sun: C('#c9d6ff'), light: C('#6f82c8'), amb: C('#343d78'), cloud: C('#7484c4'), shade: C('#262e62'), sea: C('#111a46') }];
 const U = { time: { value: 0 }, night: { value: 0 }, sunDir: { value: new THREE.Vector3() }, sunY: { value: 0 }, fogD: { value: .0052 } };
 for (const k of ['top', 'mid', 'hor', 'sun', 'light', 'amb', 'cloud', 'shade', 'sea']) U[k] = { value: new THREE.Color() };
-const SKYREF = { hor: [.93, .70, .52], mid: [.60, .66, .78] };
-function palette() {
-  const a = keys[0], b = keys[1]; for (const k in a) if (k !== 't') U[k].value.lerpColors(a[k], b[k], .42);
-  U.hor.value.setRGB(...SKYREF.hor); U.mid.value.setRGB(...SKYREF.mid); U.light.value.set('#ffcf9a'); U.amb.value.set('#6f7fb0'); U.sun.value.set('#ffd9a0'); U.sea.value.set('#1d6285'); U.cloud.value.set('#fff0dc');
-  U.night.value = 0; U.sunDir.value.copy(SUN);
+const REF = [{ hor: C('#edb385'), mid: C('#99a8c7'), light: C('#ffcf9a'), amb: C('#6f7fb0'), sun: C('#ffd9a0'), sea: C('#1d6285'), cloud: C('#fff0dc') },
+  { hor: C('#f08a5c'), mid: C('#8b5a90'), light: C('#ff9d6c'), amb: C('#6a5c98'), sun: C('#ff9a62'), sea: C('#33417c'), cloud: C('#eaa595') },
+  { hor: C('#4a5796'), mid: C('#28346f'), light: C('#7587c9'), amb: C('#39457f'), sun: C('#c9d6ff'), sea: C('#101a42'), cloud: C('#8c9cd6') }], tmpC = new THREE.Color();
+function palette(t) {
+  const K = sky(t), a = smooth(11.5, 17, t), b = K.night, dl = K.moon ? K.moonLight : K.dayLight;
+  for (const k in REF[0]) U[k].value.copy(REF[0][k]).lerp(REF[1][k], a).lerp(REF[2][k], b);
+  U.night.value = K.night; U.moonK.value = dl; U.sunDir.value.copy(K.moon ? MOON : K.dir);
 }
-const FOG = `uniform vec3 hor,mid;vec3 fog(vec3 c,vec3 w){return c;}${SUNVIS}`; // la foschia ora la calcola l'atmosfera
-U.sunMap = { value: null };
+const FOG = `uniform vec3 hor,mid;uniform float moonK;vec3 fog(vec3 c,vec3 w){return c;}${SUNVIS}`; // la foschia ora la calcola l'atmosfera
+Object.assign(U, SH, { moonK: { value: 1 } });
 
 function mat(vs, fs, o = {}) {
   const { uniforms, ...rest } = o;
@@ -83,7 +85,7 @@ function makeSea() {
       vec3 c=mix(sea*.8,mix(hor,mid,.5),fr*.75);c+=.035*a;
       vec3 r=reflect(-v,normalize(vec3(a*.05+b*.045,1.,b*.06)));
       float s=max(dot(r,normalize(sunDir+vec3(0.,.03,0.))),0.);
-      float sv=sunVis(w+vec3(0.,1.,0.));c*=.72+.28*sv;c+=sun*(pow(s,40.)*.42+pow(s,420.)*1.5)*sv;
+      float sv=sunVis(w+vec3(0.,1.,0.));c*=.72+.28*sv;c+=sun*(pow(s,40.)*.42+pow(s,420.)*1.5)*sv*moonK;
       c+=step(1.72,b+a*.12)*.13*exp(-far*.012);
       gl_FragColor=vec4(fog(c,w),1.);}`));
 }
@@ -109,7 +111,7 @@ function makeLand() {
       float slope=1.-N.y;c=mix(c,vec3(.72,.63,.54),smoothstep(.32,.5,slope));
       c=mix(vec3(.95,.83,.62),c,smoothstep(.6,1.6,w.y));
       float v=sunVis(w+N*2.5+vec3(0.,1.5,0.));float l=max(dot(N,normalize(sunDir+vec3(0.,.22,0.))),0.);
-      c*=amb*(.62+.32*N.y)+light*l*1.55*v;
+      c*=amb*(.62+.32*N.y)+light*l*1.55*v*moonK;
       gl_FragColor=vec4(fog(c,w),1.);}`);
   return new THREE.Mesh(g, m);
 }
@@ -125,8 +127,8 @@ const objMat = () => mat(`attribute float part;varying float p;varying vec3 w,n,
   `varying float p;varying vec3 w,n,col;uniform vec3 light,amb,sunDir;uniform float night;${FOG}
   void main(){vec3 c=p<.5?col:p<1.5?vec3(.80,.36,.22):p<2.5?vec3(.25,.27,.38):vec3(.4,.28,.2);
     vec3 sd=normalize(vec3(sunDir.x-.5,max(sunDir.y,.0)+.45,.35));
-    float v=sunVis(w+vec3(0.,2.5,0.));c*=amb*.85+light*(.18+max(dot(normalize(n),normalize(sunDir+vec3(0.,.3,0.))),0.))*1.25*v;
-    if(p>1.5&&p<2.5&&fract(sin(floor(w.x*.7)*12.9+floor(w.z*.7)*78.2)*437.5)>.22)c=mix(c,vec3(1.,.80,.40),night);
+    float v=sunVis(w+vec3(0.,2.5,0.));c*=amb*.85+light*(.18+max(dot(normalize(n),normalize(sunDir+vec3(0.,.3,0.))),0.))*1.25*v*moonK;
+    if(p>1.5&&p<2.5&&fract(sin(floor(w.x*.7)*12.9+floor(w.z*.7)*78.2)*437.5)>.22)c=mix(c,vec3(1.75,1.28,.62),night);
     gl_FragColor=vec4(fog(c,w),1.);}`);
 // Case e alberi divisi a fasce: si disegnano solo quelle inquadrate.
 function instanced(g, items) {
@@ -431,17 +433,17 @@ function world() {
   seed = 7;
   const r = new THREE.WebGLRenderer({ canvas: ui.cv, antialias: false, powerPreference: 'high-performance' }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setPixelRatio(1);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(66, .56, .5, 2600), sea = makeSea(), z = makeLugia();
-  U.sunMap.value = bakeSunMap(height); scene.add(sea, makeLand(), z.grp); const lamps = makeVillages(scene); lamps.visible = false;
+  bakeSunMap(height); scene.add(sea, makeLand(), z.grp); const lamps = makeVillages(scene); 
   // lanterne di carta che salgono nella notte
   const lan = []; for (let i = 0; i < 190; i++) { const d = 505 + rnd() * 330, s = rnd() < .5 ? -1 : 1; lan.push([s * (5 + rnd() * 48), 15 + rnd() * 38, -d]); }
-  const lanterns = points(lan, glowTex('rgba(255,250,215,1)', 'rgba(255,150,50,.75)'), 3.6); lanterns.renderOrder = 30; lanterns.visible = false; scene.add(lanterns);
+  const lanterns = points(lan, glowTex('rgba(255,250,215,1)', 'rgba(255,150,50,.75)'), 3.6); lanterns.renderOrder = 30;
   // stormo
   const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.35, 0, 0, .3, -1.3, 0, .25, 0, 0, -.35, 1.3, 0, .25, 0, 0, .3], 3));
   const birds = Array.from({ length: 11 }, (_, i) => { const m = new THREE.Mesh(bg.clone(), new THREE.MeshBasicMaterial({ color: '#fff7e6', side: THREE.DoubleSide })); const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1; m.userData = { x: s * k * 1.9, z: k * 1.7, p: i * .7 }; m.frustumCulled = false; scene.add(m); return m; });
   // scie dalle punte delle ali
   const TN = 40, trails = [-1, 1].map(s => { const g = new THREE.BufferGeometry(), p = new Float32Array(TN * 6), a = new Float32Array(TN * 2), ix = []; for (let i = 0; i < TN; i++) { a[i * 2] = a[i * 2 + 1] = i / (TN - 1); if (i < TN - 1) { const q = i * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('a', new THREE.BufferAttribute(a, 1)); g.setIndex(ix);
     const o = new THREE.Mesh(g, mat(`attribute float a;varying float t;void main(){t=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`, `varying float t;uniform float night;void main(){gl_FragColor=vec4(mix(vec3(1.),vec3(1.,.78,.42),night),(1.-t)*(.3+.4*night));}`, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); o.frustumCulled = false; o.renderOrder = 41; scene.add(o); return { s, g, p, pts: [] }; });
-  const cine = cinema(r, scene, cam, z.grp, U.sunMap.value);
+  const cine = cinema(r, scene, cam, z.grp, [{ obj: lamps, size: 1.5, core: [3.4, 2.1, .9], halo: [.55, .28, .09], fade: .0028, amount: t => smooth(14.5, 20, t) }, { obj: lanterns, size: 2.7, core: [4.2, 2.3, .85], halo: [.75, .30, .08], fade: .0045, amount: t => smooth(17.5, 21, t) }]);
   return { cine, r, scene, cam, sea, z, lamps, lanterns, lan, birds, trails, look: new THREE.Vector3() };
 }
 const ALT = [[0, 9], [3, 7], [6, 11], [9.5, 33], [14.5, 35], [18, 31], [22, 29], [27, 33], [30, 38], [34, 26]];
@@ -453,7 +455,7 @@ function camAt(t) { let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i
 
 function draw(t, dt) {
   const { r, scene, cam, sea, z, lamps, lanterns, birds, trails, look } = W3;
-  U.time.value = clock; palette();
+  U.time.value = clock; palette(t);
   const k = 1 - Math.exp(-2.6 * dt); steer.x += (steer.tx - steer.x) * k; steer.y += (steer.ty - steer.y) * k; if (!drag) { steer.tx *= Math.exp(-.5 * dt); steer.ty *= Math.exp(-.5 * dt); }
   const px = pathX(t) + steer.x * 6.5, py = alt(t) + steer.y * 3.2, pz = -t * SPEED, vy = (alt(t + .2) - alt(t - .2)) / .4, vx = (pathX(t + .2) - pathX(t - .2)) / .4;
   const amp = clamp(.72 + vy * .06, .38, 1.15);
@@ -467,8 +469,7 @@ function draw(t, dt) {
   { const c = U.light.value, a = U.night.value; z.ludo.material.color.setRGB(clamp(c.r * .8 + .3 - a * .02), clamp(c.g * .8 + .3), clamp(c.b * .8 + .3)); }
   if(W3.render)return W3.render(t);
   sea.position.z = pz;
-  lamps.material.opacity = smooth(14, 21, t) * .95; lanterns.material.opacity = smooth(17.5, 21, t);
-  if (lanterns.visible) { const a = lanterns.geometry.attributes.position; W3.lan.forEach((q, i) => { a.array[i * 3] = q[0] + Math.sin(clock * .5 + i) * 1.2; a.array[i * 3 + 1] = q[1] + (t - 20) * (.4 + (i % 5) * .12); }); a.needsUpdate = true; }
+  if (t > 17) { const a = lanterns.geometry.attributes.position; W3.lan.forEach((q, i) => { a.array[i * 3] = q[0] + Math.sin(clock * .5 + i) * 1.2; a.array[i * 3 + 1] = q[1] + (t - 20) * (.4 + (i % 5) * .12); }); a.needsUpdate = true; }
   const bt = smooth(3.5, 7.5, t), bo = smooth(12.5, 16, t);
   birds.forEach((b, i) => { b.visible = t > 3 && t < 16.5; const u = b.userData; b.position.set(px * .6 + 11 - bt * 3.5 + u.x * (1 + bo) + bo * 45, py + 3.4 + Math.sin(clock + i) * .4 + bo * 16, pz - 13 + u.z + (1 - bt) * 42 - bo * 30); const f = Math.sin(clock * 9 + u.p) * .65, a = b.geometry.attributes.position; a.setY(2, f); a.setY(4, f); a.needsUpdate = true; b.scale.setScalar(.5); b.material.color.copy(U.cloud.value).lerp(U.light.value, .2); });
   for (const T of trails) { const p = z.grp.localToWorld(z.tip(T.s, clock, amp)); T.pts.unshift(p); if (T.pts.length > 40) T.pts.pop(); for (let i = 0; i < 40; i++) { const q = T.pts[Math.min(i, T.pts.length - 1)], w = .05 * (1 - i / 40); for (let s = 0; s < 2; s++) { const o = (i * 2 + s) * 3; T.p[o] = q.x; T.p[o + 1] = q.y + (s ? w : -w); T.p[o + 2] = q.z; } } T.g.attributes.position.needsUpdate = true; }
