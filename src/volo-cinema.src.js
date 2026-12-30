@@ -314,7 +314,7 @@ const CSS = `#volo{position:fixed;inset:0;z-index:50;background:#14192f;overflow
 #volo .velo{position:absolute;inset:0;background:#dfe3f7;opacity:0;pointer-events:none}
 #volo .msg{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:#fff9df;font-size:17px;text-shadow:0 2px 0 #18203b,0 0 12px #18203b;opacity:0;transition:opacity .7s;pointer-events:none}
 #volo section{position:absolute;z-index:3;left:50%;translate:-50% 0;bottom:calc(16px + env(safe-area-inset-bottom));width:min(92vw,420px);border:4px solid #18203b;background:#fff3d4;border-radius:15px;padding:14px 15px 17px;text-align:center;box-shadow:0 5px #18203b;transition:transform .9s cubic-bezier(.2,1.3,.4,1),opacity .5s}
-#volo section.giu{transform:translateY(130%);opacity:0;pointer-events:none}#volo small{font-size:13px;letter-spacing:1px;color:#a03124}#volo h1{font-size:27px;letter-spacing:-1px;margin:5px 0}#volo p{font:600 16px/1.35 system-ui;margin:4px 0 14px}
+#volo section.giu{transform:translateY(130%);opacity:0;pointer-events:none}#volo small{font-size:13px;letter-spacing:1px;color:#a03124}#volo [hidden]{display:none!important}#volo h1{font-size:27px;letter-spacing:-1px;margin:5px 0}#volo p{font:600 16px/1.35 system-ui;margin:4px 0 14px}
 #volo button,#volo a{display:inline-block;font:bold 16px monospace;background:#ffcd42;color:#192041;padding:10px 16px;border:4px solid #192041;box-shadow:0 4px #192041;border-radius:11px;text-decoration:none;margin:0 4px;cursor:pointer}#volo a{background:#fffaf0}`;
 let ui, W3, ac, stopMusic = () => {}, state = 'off', T = 0, last = 0, clock = 0, steer = { x: 0, y: 0, tx: 0, ty: 0 }, drag = null, slow = 0, res = 844, REC = false, LEVEL = 0, avg = 16, held = 0, tried = 0;
 const LEVELS = [844, 720, 600, 500];
@@ -480,7 +480,8 @@ function begin() {
 function reveal() {
   state = 'end'; message(''); ui.velo.style.background = '#dfe3f7'; ui.velo.style.opacity = 1;
   ui.timer = setTimeout(() => { ui.fin.classList.add('on'); ui.velo.style.transition = 'opacity 2.4s ease-in'; ui.velo.style.opacity = 0;
-    ui.timer = setTimeout(() => { stopMusic(); ui.sm.textContent = TXT.fineLuogo; ui.h.textContent = TXT.fineTitolo; ui.p.textContent = TXT.fine; ui.btn.textContent = TXT.ancora; ui.card.classList.remove('giu'); }, 7600); }, 900);
+    ui.timer = setTimeout(() => { stopMusic(); ui.sm.textContent = TXT.fineLuogo; ui.h.textContent = TXT.fineTitolo; ui.p.textContent = TXT.fine; ui.btn.hidden = ui.a.hidden = true; ui.p.style.marginBottom = '2px'; // finale senza pulsanti
+      ui.card.classList.remove('giu'); }, 7600); }, 900);
 }
 let running = false;
 function loop() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }

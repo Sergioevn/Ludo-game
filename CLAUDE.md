@@ -36,3 +36,7 @@ Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan
 ## Aggiornamento 23
 
 - Ludo con la grafica di Chat in mappa, ingresso e volo.
+
+## Aggiornamento 24
+
+- Il riquadro finale non ha più i pulsanti Rivola e Palestra (`reveal` in src/volo-cinema.src.js). Per rigiocare si riapre il gioco.
