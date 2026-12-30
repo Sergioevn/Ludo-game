@@ -186,4 +186,4 @@ function draw(){
  }
 }
 function frame(now){if(leaving)return;tick(Math.min(.05,(now-last)/1000));last=now;draw();requestAnimationFrame(frame)}
-Promise.all([bg,rider,team].map((im,i)=>{im.src='art/'+['vicolo.webp','snorlax.webp','squadra.png'][i];return im.decode()})).then(()=>{go.disabled=false;go.textContent='Parti!';requestAnimationFrame(frame)}).catch(()=>{go.disabled=false;go.textContent='Ricarica';go.onclick=()=>location.reload()})
+Promise.all([bg,rider,team].map((im,i)=>{im.src='art/'+['vicolo.webp','snorlax.webp','team7.png'][i];return im.decode()})).then(()=>{go.disabled=false;go.textContent='Parti!';requestAnimationFrame(frame)}).catch(()=>{go.disabled=false;go.textContent='Ricarica';go.onclick=()=>location.reload()})

@@ -2,13 +2,14 @@
 'use strict';
 const $=id=>document.getElementById(id),screenEl=$('screen'),ctx=screenEl.getContext('2d');
 const sprites={}, dirs={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
-const files={town:'town.webp',gym:'gym.webp',arena:'arena.webp',team:'squadra.png',ludo:'ludo.png',pik:'pik-fight.jpeg',whi:'whi-fight.png',act:'act.png'};
+const files={town:'town.webp',gym:'gym.webp',arena:'arena.webp',team:'team7.png',ludo:'ludo.png',pik:'pik-fight.jpeg',whi:'whi-fight.png',amp:'amp-fight.png',act:'act.png'};
 
 let scene='town',hero={x:0,y:2,dir:'up'},pal={x:0,y:3,dir:'up'},won=false,paused=false,ready=false,dialog=null,busy=false,moving=false,queue=[],held='',heldSince=0,frame=0,muted=true,audioCtx;
 let hp,foe,choice,pp,turn,boost,fx='',resetAsk=false;
 const team=[
  {id:'pik',name:'Pikachu',size:87,box:[9,97,157,137],moves:[['Tuonoshock','ELETTRO',30,18],['Att. rapido','NORMALE',30,14],['Codacciaio','ACCIAIO',15,22],['Agilità','PSICO',30,0]],first:'scaglia una scarica elettrica.',third:'colpisce con la coda d’acciaio.'},
- {id:'whi',name:'Whimsicott',size:92,box:[21,104,126,120],moves:[['Foglielama','ERBA',25,18],['Cotonscudo','ERBA',20,14],['Forza Lunare','FOLLETTO',15,22],['Ventoincoda','VOLANTE',15,0]],first:'lancia un vortice di foglie.',third:'concentra la luce della luna.'}
+ {id:'whi',name:'Whimsicott',size:92,box:[21,104,126,120],moves:[['Foglielama','ERBA',25,18],['Cotonscudo','ERBA',20,14],['Forza Lunare','FOLLETTO',15,22],['Ventoincoda','VOLANTE',15,0]],first:'lancia un vortice di foglie.',third:'concentra la luce della luna.'},
+ {id:'amp',name:'Ampharos',size:98,box:[24,77,115,149],moves:[['Scarica','ELETTRO',15,18],['Schermoluce','PSICO',30,14],['Tuonopugno','ELETTRO',15,22],['Agilità','PSICO',30,0]],first:'libera una scarica dalla coda.',third:'sferra un pugno elettrico.'}
 ];
 let active=0,member=team[0],moves=member.moves,teamOpen=false,cursor=0,partyStats=[];
 function selectMember(i,remember=true){
@@ -200,9 +201,9 @@ function tap(x,y){
  if(scene==='town'&&Math.abs(py)<=1)return walkTo(Math.min(5,Math.max(-4,px)),0)
 }
 async function startBattle(){stopControls();dialog=null;
- if(!sprites.arena||!sprites.pik||!sprites.whi||!sprites.act){
+ if(!sprites.arena||!sprites.pik||!sprites.whi||!sprites.amp||!sprites.act){
   busy=true;say('LUDO','Preparo l’arena…');
-  try{await Promise.all(['arena','pik','whi','act'].map(loadSprite))}catch{busy=false;return talk('LUDO',['Arena non disponibile. Riprova a parlare con Ciro.'])}busy=false;
+  try{await Promise.all(['arena','pik','whi','amp','act'].map(loadSprite))}catch{busy=false;return talk('LUDO',['Arena non disponibile. Riprova a parlare con Ciro.'])}busy=false;
  }scene='battle';phase='pick';armed=-1;exchange=null;choice=turn=0;foe=68;partyStats=team.map(m=>({hp:72,pp:m.moves.map(a=>a[2]),boost:0}));({hp,pp,boost}=partyStats[active]);fx='';beep(170,.3,670);draw();describe()}
 const rivals=[
  {name:'Impennata',damage:16},
@@ -460,7 +461,7 @@ function duel(){
  const px=player&&!dodge?26*push:enemy&&!dodge?wobble:0;
  ctx.imageSmoothingEnabled=false;
  if(foe)ctx.drawImage(sprites.act,218+dx,enemy?12*push:0,134,134);
- if(hp){const [x,y,w,h]=member.box;ctx.drawImage(sprites[member.id],x+px,y-(dodge?24:12)*push,w,h)}
+ if(hp){const [x,y,w,h]=member.box;ctx.drawImage(sprites[member.id],x+px,y-(active===2?0:dodge?24:12)*push,w,h)}
  if(!shortMotion&&phaseT>0&&phaseT<1){
   if(dodge){
    for(let j=0;j<4;j++)rect(36+j*25,201+j*4,18,2,'#ffffd8');
@@ -476,7 +477,7 @@ function duel(){
     }
    }else{ctx.fillStyle='#ffdef6';ctx.beginPath();ctx.arc(263,68,31*hit,0,7);ctx.fill()}
    burst(268,72,hit,exchange.i?'#ec88d3':'#66cb58')
-  }else if(exchange.i===0){
+  }else if(exchange.i===0||active===2&&exchange.i===2){
    if(phaseT<.78)strike(145,152,275,74);
    burst(275,74,hit*1.22,'#ffbd14')
   }else{
@@ -570,7 +571,7 @@ async function init(){
  if(location.hash==='#palestra'){scene='gym';hero={x:1,y:1,dir:'up'};pal={x:1,y:2,dir:'up'};save()}
  const quick=['sfida.html','sfida','lotta.html','lotta'].includes(location.pathname.split('/').pop());
  selectMember(Number(localStorageSafe())||0,false);await Promise.all([loadSprite(scene),loadSprite('team'),loadSprite('ludo')]);
- if(quick)await Promise.all(['arena','pik','whi','act'].map(loadSprite));
+ if(quick)await Promise.all(['arena','pik','whi','amp','act'].map(loadSprite));
  if(second())loadFlight().catch(()=>{});
  ready=true;if(quick)await startBattle();else{draw();hint();if(/\/squadra(\.html)?$/.test(location.pathname))openTeam()}window.ludoReady=true;$('retry').hidden=true;
  Promise.allSettled(Object.keys(files).map(loadSprite));

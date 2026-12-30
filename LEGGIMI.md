@@ -1,4 +1,4 @@
-# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-24)
+# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-25)
 
 Questa è la versione di riferimento: riparti da questi file, non dallo ZIP precedente.
 È la stessa pubblicata nel repo Sergioevn/Ludo-game. I file ora stanno nella cartella principale, non più in dist/.
@@ -84,3 +84,7 @@ Per provare direttamente il volo, apri volo.html dal server locale. Per provare 
 ## Aggiornamento 24
 
 - Il riquadro finale non ha più i pulsanti Rivola e Palestra (`reveal` in src/volo-cinema.src.js). Per rigiocare si riapre il gioco.
+
+## Aggiornamento 25
+
+- Ampharos è di nuovo nella squadra (tre compagni, sprite in art/team7.png). I pulsanti Posillipo, Palestra e Lotta restano tolti.

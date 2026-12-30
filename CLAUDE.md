@@ -40,3 +40,7 @@ Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan
 ## Aggiornamento 24
 
 - Il riquadro finale non ha più i pulsanti Rivola e Palestra (`reveal` in src/volo-cinema.src.js). Per rigiocare si riapre il gioco.
+
+## Aggiornamento 25
+
+- Ampharos è di nuovo nella squadra (tre compagni, sprite in art/team7.png). I pulsanti Posillipo, Palestra e Lotta restano tolti.
