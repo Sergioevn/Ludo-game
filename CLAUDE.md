@@ -24,11 +24,15 @@ Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan
 
 ## Aggiornamento 21 · Nuova Ludo in azione
 
-- `art/ludo.png`: celle 40×40. Righe: fronte, lato, spalle, in groppa (0-1 spalle, 2-3 lato). Colonne: 0-1 ferma, 2-5 corsa, 6 posa (pugno in alto o calcio volante).
+- `art/ludo.png`: dalla versione 23 celle 132×108 (disegno di Chat). Righe: fronte, lato, spalle, in groppa (0-1 spalle, 2-3 lato). Colonne: 0-1 ferma, 2-5 corsa, 6 posa (pugno in alto o calcio volante).
 - `battle-v7.js`: corsa a 4 fotogrammi con polvere, respiro da ferma e mossa speciale dopo 5,5 secondi (`ludoPose`, `STUNT`).
 - `ingresso.js`: alla sfida Ludo salta con il pugno in alto. Nel volo i capelli si muovono al vento.
-- Il disegno si rigenera con `python3 ludo-sprite.py` dentro `src/` (usa `src/art.py`).
+- Il disegno arriva da `src/ludo-tavola.png`: `python3 ludo-importa.py ludo-tavola.png ../art/ludo.png` dentro `src/` lo allinea e ricava le pose in groppa.
 
 ## Aggiornamento 22
 
 - Battuto Snorlax si torna in palestra. Il volo parte parlando con Gino (`takeOff` in battle-v7.js); la corsa non carica più il volo.
+
+## Aggiornamento 23
+
+- Ludo con la grafica di Chat in mappa, ingresso e volo.

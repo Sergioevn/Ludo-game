@@ -352,20 +352,20 @@ function continueBattle(){
   return describe()
  }
 }
-// Ludo in azione: art/ludo.png, celle 40x40. Colonne 0-1 ferma, 2-5 corsa, 6 posa; righe fronte, lato, spalle.
+// Ludo in azione: art/ludo.png, celle 132x108. Colonne 0-1 ferma, 2-5 corsa, 6 posa; righe fronte, lato, spalle.
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let restFrom=performance.now(),stunt=0,breath=0,dust=[];
 const STUNT=1250;
 function ludoPose(dir){
  const row=dir==='up'?2:dir==='down'?0:1;
- if(moving)return{row,col:2+((hero.x+hero.y)&1)*2+(frame===2?1:0),flip:dir==='left',up:frame===1?5:0};
+ if(moving)return{row,col:(row===1?[2,3,4,5]:[2,5,4,5])[((hero.x+hero.y)&1)*2+(frame===2?1:0)],flip:dir==='left',up:frame===1?5:0};
  if(stunt){ // calcio al volo, giravolta e pugno in alto
   const u=(performance.now()-stunt)/STUNT;
   if(u<.62){const v=u/.62,turn=Math.floor(v*8);
    return v>.25&&v<.62?{row:1,col:6,flip:dir==='left',up:Math.sin(v*Math.PI)*62}:{row:[0,1,2,1][turn%4],col:3,flip:turn%4===3,up:Math.sin(v*Math.PI)*62}}
   return{row:0,col:6,flip:false,up:u<.70?0:Math.max(0,Math.sin((u-.70)/.12*Math.PI))*(u<.82?9:0),star:u}
  }
- return{row,col:breath,flip:dir==='left',up:0}
+ return{row,col:0,flip:dir==='left',up:0,puff:breath}
 }
 function person(pt,isPal){
  const x=700+pt.x*90,y=615+pt.y*85,a=isPal?null:ludoPose(pt.dir),lift=a?a.up:0;
@@ -377,7 +377,7 @@ function person(pt,isPal){
   const n=member.size,col=pt.dir==='up'?2:pt.dir==='down'?0:1;
   ctx.drawImage(sprites.team,col*48,48*active,48,48,-n/2,-n-(frame===1?7:0)+2,n,n);
  }else{
-  ctx.save();if(a.flip)ctx.scale(-1,1);ctx.drawImage(sprites.ludo,a.col*40,a.row*40,40,40,-71,-137-lift,142,142);ctx.restore();
+  ctx.save();if(a.flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const h=132+(a.puff?2.5:0);ctx.drawImage(sprites.ludo,a.col*132,a.row*108,132,108,-81,5-h*.98-lift,162,h);ctx.restore();
   if(a.star){const u=(a.star-.62)/.38,r=16+u*30;ctx.fillStyle=u<.5?'#fff6cf':'#ffd24a';for(let i=0;i<8;i++){const q=i*Math.PI/4,s=u<.7?7:4;ctx.fillRect(Math.round(43+Math.cos(q)*r)-s/2,Math.round(-108+Math.sin(q)*r)-s/2,s,s)}}
  }
  ctx.restore()

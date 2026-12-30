@@ -24,10 +24,10 @@ const label = (s, y, z, k, cx) => { for (const [a, b] of [[-1, 0], [1, 0], [0, -
 
 // Ludo di spalle, sprite del gioco
 const LUDO = new Image(), RIM = {}; LUDO.src = 'art/ludo.png';
-function ludo(col, x, y, k, clip = 80) { // k = colore del contorno in controluce
+function ludo(col, x, y, k) { // k = colore del contorno in controluce
   if (!LUDO.complete || !LUDO.naturalWidth) return; const id = col + k; let r = RIM[id];
-  if (k && !r) { r = RIM[id] = document.createElement('canvas'); r.width = r.height = 40; const g = r.getContext('2d'); g.drawImage(LUDO, col * 40, 80, 40, 40, 0, 0, 40, 40); g.globalCompositeOperation = 'source-in'; g.fillStyle = k; g.fillRect(0, 0, 40, 40); }
-  if (k) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(r, x + a, y + b, 80, 80); c.drawImage(LUDO, col * 40, 80, 40, clip / 2, x, y, 80, clip);
+  if (k && !r) { r = RIM[id] = document.createElement('canvas'); r.width = 132; r.height = 108; const g = r.getContext('2d'); g.drawImage(LUDO, col * 132, 216, 132, 108, 0, 0, 132, 108); g.globalCompositeOperation = 'source-in'; g.fillStyle = k; g.fillRect(0, 0, 132, 108); }
+  c.imageSmoothingEnabled = true; if (k) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(r, x + a, y + b, 92, 75); c.drawImage(LUDO, col * 132, 216, 132, 108, x, y, 92, 75); c.imageSmoothingEnabled = false;
 }
 
 function city() { // sfondo fermo: cielo, golfo, vulcano e tetti
@@ -63,12 +63,12 @@ function night(t, on, zoom) {
   }
   // cornicione e Ludo
   const ry = H * .87, lx = cx - 24; let ly = ry - 67; box(0, ry, W, H - ry + 60, '#0a0a1a'); box(0, ry, W, 3, '#3d3560'); box(0, ry + 6, W, 1, '#211e3d'); for (let x = 4; x < W; x += 18) box(x, ry + 9, 9, 14, '#131228');
-  // da ferma i capelli si muovono; alla sfida salta con il pugno in alto
-  const hop = calm || state !== 'scena' ? 0 : clamp((ora() - CUE.sfida + .12) / .75), up = Math.round(Math.sin(hop * Math.PI) * 34), hero = state === 'scena' && ora() > CUE.sfida - .12, pose = hero ? 6 : calm ? 0 : Math.floor(t * 2.6) % 2, hx = lx - 16, hy = ry - 79 - up; ly -= up;
+  // alla sfida salta con il pugno in alto
+  const hop = calm || state !== 'scena' ? 0 : clamp((ora() - CUE.sfida + .12) / .75), up = Math.round(Math.sin(hop * Math.PI) * 34), hero = state === 'scena' && ora() > CUE.sfida - .12, pose = hero && (calm || hop < .94) ? 6 : 0, hx = lx - 22, hy = ry - 73 - up; ly -= up;
   ludo(pose, hx, hy, on > .5 ? '#d9825a' : '#6f74ad');
   // mantello: una tovaglia a quadri al vento
   for (let j = 0; j < 15; j++) for (let i = 0; i < 12; i++) { const f = i / 11, wind = Math.sin(t * 5.2 - f * 4.2 + j * .12) * 4.4 * f, x = lx + 25 + i * 4.6 * (1 + j * .012), y = ly + 38 + j * (1.0 + 1.0 * f) * 1.12 + wind - f * 5 + j * .5; const q = (Math.floor(i / 2) + Math.floor(j / 3)) % 2; box(x, y, 6, 3, q ? '#d8322c' : i / 2 % 2 < 1 && j % 6 < 3 ? '#fff4e2' : '#f3a79c'); }
-  box(lx + 12, ly + 35, 24, 3, '#d8322c'); c.save(); c.beginPath(); c.rect(hx + 22, hy, 38, 58); c.clip(); ludo(pose, hx, hy, ''); c.restore();
+  box(lx + 12, ly + 35, 24, 3, '#d8322c'); c.save(); c.beginPath(); c.rect(hx + 8, hy, 72, 45); c.clip(); ludo(pose, hx, hy, ''); c.restore();
   c.restore();
   if (!calm) { c.fillStyle = 'rgba(170,190,255,.30)'; for (let i = 0; i < 90; i++) { const v = 330 + rnd(i) * 170, y = (rnd(i + 7) * H + t * v) % (H + 20) - 10, x = (rnd(i + 3) * (W + 60) - t * 46 % (W + 60) + W + 60) % (W + 60) - 20; c.fillRect(x | 0, y | 0, 1, 6); } }
   const v = c.createRadialGradient(cx, H * .45, H * .25, cx, H * .5, H * .68); v.addColorStop(0, '#05060f00'); v.addColorStop(1, '#05060f88'); c.fillStyle = v; c.fillRect(0, 0, W, H);

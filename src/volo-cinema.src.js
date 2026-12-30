@@ -273,9 +273,9 @@ function makeLugia() {
     shape([[0,y,z-.19,.06,.05],[0,y+.19*r,z,.38*r,.19*r],[0,y+.41*r,z+.36,.43*r,.14*r],[0,y+.51*r,z+.51,.27*r,.02]],blue,'z',tail);
   }
   // Ludo (gli stessi sprite del gioco)
-  const cell = i => { const c = document.createElement('canvas'); c.width = c.height = 40; const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; sheet.addEventListener('load', () => { c.getContext('2d').drawImage(sheet, i * 40, 120, 40, 40, 0, 0, 40, 40); t.needsUpdate = true; }); return t; };
+  const cell = i => { const c = document.createElement('canvas'); c.width = 132; c.height = 108; const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; sheet.addEventListener('load', () => { c.getContext('2d').drawImage(sheet, i * 132, 324, 132, 108, 0, 0, 132, 108); t.needsUpdate = true; }); return t; };
   const sheet = new Image(), tb = [cell(0), cell(1)], ts = [cell(2), cell(3)]; sheet.src = 'art/ludo.png';
-  const ludo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tb[0], alphaTest: .5, transparent: false })); ludo.scale.set(2.667, 2.667, 1); ludo.center.set(.5, .05); ludo.position.set(0, .5, .1); grp.add(ludo);
+  const ludo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tb[0], alphaTest: .5, transparent: false })); ludo.scale.set(3.1, 2.54, 1); ludo.center.set(.5, .05); ludo.position.set(0, .5, .1); grp.add(ludo);
   ludo.position.set(0,.68,-.36);
   const tipBuffer=new Float32Array(3);
   return {grp,ludo,tb,ts,
@@ -460,7 +460,7 @@ function draw(t, dt) {
   let [an, di, he] = camAt(t); const tall = clamp(1.5 - cam.aspect, .75, 1), shake = 0; di *= 1.42 * tall; di=Math.max(di, (Math.abs(Math.cos(an))>.8?7.25:6.7)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)); he = he * 1.5 * tall + .6;
   cam.position.set(px * .72 + Math.sin(an) * di, Math.max(py * 1 + he - steer.y * .8, 2.2), pz + Math.cos(an) * di);
   look.set(lerp(px, px * .85, .5), py + (state==='intro' ? -1.65 : .9) + (1 - Math.min(1, Math.abs(an))) * .6 + shake, pz - 7 * Math.max(0, Math.cos(an))); cam.up.set(vx * .012 * Math.cos(an), 1, 0); cam.lookAt(look);
-  const beside = Math.abs(Math.sin(an)) > .62; z.ludo.material.map = (beside ? z.ts : z.tb)[Math.floor(clock * 6) % 2]; z.ludo.position.y=beside?.61:.82; z.ludo.scale.x = beside && Math.sin(an) > 0 ? 2.667 : beside ? -2.667 : 2.667;
+  const beside = Math.abs(Math.sin(an)) > .62; z.ludo.material.map = (beside ? z.ts : z.tb)[Math.floor(clock * 6) % 2]; z.ludo.position.y=beside?.61:.82; z.ludo.scale.x = beside && Math.sin(an) > 0 ? 3.1 : beside ? -3.1 : 3.1;
   { const c = U.light.value, a = U.night.value; z.ludo.material.color.setRGB(clamp(c.r * .8 + .3 - a * .02), clamp(c.g * .8 + .3), clamp(c.b * .8 + .3)); }
   if(W3.render)return W3.render(t);
   sea.position.z = pz;
