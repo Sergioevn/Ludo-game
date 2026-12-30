@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),screenEl=$('screen'),ctx=screenEl.getContext('2d');
 const sprites={}, dirs={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
-const files={town:'town.webp',gym:'gym.webp',arena:'arena.webp',team:'squadra.png',pik:'pik-fight.jpeg',whi:'whi-fight.png',act:'act.png'};
+const files={town:'town.webp',gym:'gym.webp',arena:'arena.webp',team:'squadra.png',ludo:'ludo.png',pik:'pik-fight.jpeg',whi:'whi-fight.png',act:'act.png'};
 
 let scene='town',hero={x:0,y:2,dir:'up'},pal={x:0,y:3,dir:'up'},won=false,paused=false,ready=false,dialog=null,busy=false,moving=false,queue=[],held='',heldSince=0,frame=0,muted=true,audioCtx;
 let hp,foe,choice,pp,turn,boost,fx='',resetAsk=false;
@@ -100,11 +100,23 @@ function nearby(){
 }
 const labels={door:'Entra in palestra',grandpa:'Parla con il signore',home:'Bussa alla porta',lady:'Parla con la ragazza',cat:'Saluta il gatto',sea:'Guarda il mare',ciro:'Parla con Ciro Oliva',salvo:'Parla con Ciro Salvo',gino:'Parla con Gino Sorbillo',exit:'Torna a Posillipo'};
 function second(){try{return won&&localStorage.getItem('ludo.corsa')==='1'}catch{return false}}
+function flown(){try{return localStorage.getItem('ludo.volo')==='1'}catch{return false}}
+// Il volo si carica in anticipo e parte qui, nello stesso tocco: così la musica può suonare.
+let flight;
+function loadFlight(){return flight??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='volo-cinema.js';s.onload=ok;s.onerror=()=>{flight=null;no()};document.head.append(s)})}
+async function takeOff(){
+ save();try{localStorage.setItem('ludo.volo','1')}catch{}
+ stopControls();ready=false;
+ if(!window.Volo){say('GINO SORBILLO','Un attimo, sto chiamando Lugia…');try{await loadFlight()}catch{location.href='./volo.html';return}}
+ try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)()}catch{}
+ window.Volo.start(audioCtx);
+ document.querySelector('#volo a').onclick=e=>{e.preventDefault();history.replaceState(null,'','./index.html#palestra');location.reload()};
+}
 function hint(){
  if(dialog||scene==='battle')return;
  const id=nearby();
  if(id)return say('LUDO','A  ·  '+labels[id]);
- if(second())return say('MEDAGLIE  2 / 2','Parla con Gino davanti al forno per volare di nuovo.');
+ if(second())return say('MEDAGLIE  2 / 2',flown()?'Parla con Gino davanti al forno per volare di nuovo.':'Parla con Gino, il capopalestra, davanti al forno.');
  if(won)return say('MEDAGLIA  1 / 2','Tocca Ciro Salvo, il pizzaiolo in blu sulla destra.');
  if(scene==='town')say('POSILLIPO','Tocca la palestra in alto a destra o usa le frecce per raggiungerla.');
  else say('PALESTRA','Tocca il pizzaiolo con la bandana rossa o avvicinati e premi A.')
@@ -124,7 +136,8 @@ function interact(){
  return talk('CIRO SALVO',second()?['Ci riproviamo? Ho fatto il pieno al motorino di Snorlax!']:['Ludo, Snorlax si è portato via pure la tua pizza!','Presto, manda Pikachu a riprenderlo!'],()=>{save();location.href='./corsa.html'});
  case 'gino':
  if(!second())return talk('GINO SORBILLO',[won?'Prima raggiungi Ciro Salvo, sulla destra.':'Prima devi battere Ciro Oliva.']);
- return talk('GINO SORBILLO',['Lugia ti aspetta sul tetto. Pronta a ripartire?'],()=>{save();location.href='./volo.html'});
+ loadFlight().catch(()=>{});
+ return talk('GINO SORBILLO',['Brava Ludo, direi che sei pronta.','Mo va’, ma statte accorta: nun aggio pagato l’assicurazione!'],takeOff);
  case 'ciro':return talk('CIRO OLIVA',won?['Una rivincita? ActonMan si è già rimesso gli occhiali.']:['Ludo! Per due, giusto?','Prima però devi convincere il mio aiutante. Ha quattro mani e non ne dà una.','Vai, ActonMan!'],startBattle);
  default:hint()
  }
@@ -135,12 +148,12 @@ function go(k){if(!dirs[k]||moving||busy||dialog||paused)return;
  if(!can(x,y)){queue=[];draw();return}
  const a={...hero},b={...pal},begin=performance.now();
  hero={x,y,dir:k};pal={x:a.x,y:a.y,dir:Object.keys(dirs).find(d=>dirs[d][0]===a.x-b.x&&dirs[d][1]===a.y-b.y)||k};
- moving=true;
+ moving=true;stunt=0;restFrom=begin;if(!calm)dust.push({x:700+a.x*90,y:612+a.y*85,dx,t:begin});
  function tick(now){const t=Math.min(1,(now-begin)/156);
  const mix=(p,q)=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,dir:q.dir});
  frame=t<.5?1:2;draw(mix(a,hero),mix(b,pal));
  if(t<1)return requestAnimationFrame(tick);
- moving=false;frame=0;
+ moving=false;frame=0;restFrom=performance.now();
  if(scene==='town'&&y===-2&&x===4)return enter('gym',0,4);
  if(scene==='gym'&&y===5)return enter('town',4,-1,'down');
  save();draw();hint();
@@ -339,52 +352,47 @@ function continueBattle(){
   return describe()
  }
 }
-const colors={k:'#21172a',h:'#46262a',m:'#743c2c',l:'#a45b33',f:'#f9ba82',p:'#eb8965',r:'#f64421',g:'#ffd63c',s:'#59c6ee',b:'#187dbc',d:'#253049',a:'#545f2d',v:'#868549',w:'#fff8e4',y:'#ffdb37',o:'#ed961d'};
-const face=[
-'.....kkkkkk.....',
-'...kkhhmmhhkk...',
-'..khhmmllmmhhk..',
-'.khhmmhmmlmhhhk.',
-'.khmmhhhfmmhhhk.',
-'.khmhhfffffhhhk.',
-'khhhfffffffphhhk',
-'khhfkkfffkkfphhk',
-'khgfkkfffkkfghhk',
-'khgfppffffppghhk',
-'khhhfffffffphhhk',
-'khhhkkfffkkhhmhk',
-'khhkddkkksdkhmhk',
-'khkfkdddsddkfhkk',
-'.kkfkddskkkkfk..',
-'..kfkksssbkkfk..',
-'..kkkaassbakk...',
-'...kkvvkkvvkk...',
-'....kaakkaak....',
-'....kaakkaak....',
-'....kwwkkwwk....',
-'....kkkkkkkk....'];
-const back=['.....kkkkkk.....','...kkhhmmhhkk...','..khhmmllmmhhk..','.khhmmmmlmmhhhk.',
-'.khmmhhhhhmhhhk.','.khmhhmmhhmmhhk.','khhhmhmmhhmmhhhk','khhmhmhhmmhhmhhk','khghhmhhhmhhhghk','khhhhmhhmhhhmhhk',
-'khhmhhhhmhmmhhhk','khhhmhhmhhhhhmmk','khhhhmhhhhmhhmhk','khkfkhmhkhhksmhk','.kkfkkhkkkskfhk.','..kfkdddssdkfk..','..kkkaasbaakk...','...kkvskkvvkk...',...face.slice(18)];
-const side=['.....kkkkkk.....','...kkhhmmhhkk...','..khhmmllmmhhk..','.khhmmhhmmlmhhk.','.khmmhhhhhmmhhk.','.khmhhhhhhhffpk.','khhhhmhhhhfffpk.','khhhmmhhhfkkffk.','khhhhhhhgfkkffk.','khhmhhhggfffppfk','khhmhhhhhfffffk.','khhhmhhhfkkffk..','khhhhmhhdkskk...','khhhhhhhfksdk...','.khmhkkkfksdk...','..kkkddkfksbk...','....kaakkssbk...','....kvvkkvak....',...face.slice(18)];
-function person(pt,isPal){
- const x=700+pt.x*90,y=615+pt.y*85;let a=pt.dir==='up'?back:pt.dir==='down'?face:side;
- const unit=isPal?5:6;
- ctx.save();ctx.translate(x,y);if(pt.dir==='left')ctx.scale(-1,1);
- ctx.fillStyle='#37233f63';ctx.beginPath();ctx.ellipse(0,0,isPal?35:42,12,0,0,7);ctx.fill();
- if(isPal){
-  const n=member.size,col=pt.dir==='up'?2:pt.dir==='down'?0:1;
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(sprites.team,col*48,48*active,48,48,-n/2,-n-(frame===1?7:0)+2,n,n);ctx.restore();return
+// Ludo in azione: art/ludo.png, celle 40x40. Colonne 0-1 ferma, 2-5 corsa, 6 posa; righe fronte, lato, spalle.
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let restFrom=performance.now(),stunt=0,breath=0,dust=[];
+const STUNT=1250;
+function ludoPose(dir){
+ const row=dir==='up'?2:dir==='down'?0:1;
+ if(moving)return{row,col:2+((hero.x+hero.y)&1)*2+(frame===2?1:0),flip:dir==='left',up:frame===1?5:0};
+ if(stunt){ // calcio al volo, giravolta e pugno in alto
+  const u=(performance.now()-stunt)/STUNT;
+  if(u<.62){const v=u/.62,turn=Math.floor(v*8);
+   return v>.25&&v<.62?{row:1,col:6,flip:dir==='left',up:Math.sin(v*Math.PI)*62}:{row:[0,1,2,1][turn%4],col:3,flip:turn%4===3,up:Math.sin(v*Math.PI)*62}}
+  return{row:0,col:6,flip:false,up:u<.70?0:Math.max(0,Math.sin((u-.70)/.12*Math.PI))*(u<.82?9:0),star:u}
  }
- ctx.translate(-unit*8,-unit*a.length-(frame===1?6:0));
- for(let j=0;j<a.length;j++)for(let i=0;i<16;i++){
- let c=a[j][i];if(!colors[c])continue;
- let stride=!isPal&&j>=18&&frame===1?(i<8?-1:1):0;
- ctx.fillStyle=colors[c];ctx.fillRect((i+stride)*unit,j*unit,unit+.7,unit+.7)
+ return{row,col:breath,flip:dir==='left',up:0}
+}
+function person(pt,isPal){
+ const x=700+pt.x*90,y=615+pt.y*85,a=isPal?null:ludoPose(pt.dir),lift=a?a.up:0;
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#37233f63';ctx.beginPath();ctx.ellipse(0,0,(isPal?35:38)*(1-lift/170),(isPal?12:10)*(1-lift/170),0,0,7);ctx.fill();
+ ctx.imageSmoothingEnabled=false;
+ if(isPal){
+  if(pt.dir==='left')ctx.scale(-1,1);
+  const n=member.size,col=pt.dir==='up'?2:pt.dir==='down'?0:1;
+  ctx.drawImage(sprites.team,col*48,48*active,48,48,-n/2,-n-(frame===1?7:0)+2,n,n);
+ }else{
+  ctx.save();if(a.flip)ctx.scale(-1,1);ctx.drawImage(sprites.ludo,a.col*40,a.row*40,40,40,-71,-137-lift,142,142);ctx.restore();
+  if(a.star){const u=(a.star-.62)/.38,r=16+u*30;ctx.fillStyle=u<.5?'#fff6cf':'#ffd24a';for(let i=0;i<8;i++){const q=i*Math.PI/4,s=u<.7?7:4;ctx.fillRect(Math.round(43+Math.cos(q)*r)-s/2,Math.round(-108+Math.sin(q)*r)-s/2,s,s)}}
  }
  ctx.restore()
 }
+function puffs(){const n=performance.now();dust=dust.filter(d=>n-d.t<330);for(const d of dust){const u=(n-d.t)/330,s=Math.round(5+u*9);ctx.fillStyle='rgba(255,247,225,'+(.75*(1-u)).toFixed(2)+')';ctx.fillRect(d.x-u*d.dx*20-s/2,d.y-u*13-s/2,s,s);ctx.fillRect(d.x+9-u*d.dx*32,d.y-u*5,s*.6,s*.6)}}
+// Da ferma respira, muove i capelli e ogni tanto fa la sua mossa.
+setInterval(()=>{
+ if(!ready||scene==='battle'||moving||busy||paused||teamOpen||document.hidden||document.querySelector('#ingresso')){restFrom=performance.now();stunt=0;return}
+ const n=performance.now();let again=dust.length>0;
+ if(dialog){restFrom=n;if(stunt){stunt=0;again=true}}
+ if(stunt){again=true;if(n-stunt>STUNT){stunt=0;restFrom=n}}
+ else if(!calm&&n-restFrom>5500){stunt=n;again=true;beep(420,.16,980)}
+ const b=Math.floor(n/430)%2;if(b!==breath){breath=b;again=true}
+ if(again)draw()
+},33);
 function draw(h=hero,p=pal){
  if(!ready)return;
  $('squad').disabled=!!(dialog||moving||paused||(scene==='battle'&&phase!=='pick'));
@@ -400,11 +408,12 @@ function draw(h=hero,p=pal){
  }else{
  for(let a=0;a<4;a++)ctx.drawImage(map,645,741,111,58,645,799+58*a,111,Math.min(58,181-a*58));
  
- if(second()){ctx.fillStyle='#fffbec';ctx.fillRect(673,192,54,59);ctx.fillStyle='#298164';ctx.font='bold 48px monospace';ctx.fillText('✓',684,239)}
+ if(second()){ctx.fillStyle='#fffbec';ctx.fillRect(673,192,54,59);ctx.fillStyle=flown()?'#298164':'#d33825';ctx.font='bold 48px monospace';ctx.fillText(flown()?'✓':'!',684,239)}
  if(won){ctx.fillStyle='#fffbec';ctx.fillRect(929,326,54,59);ctx.fillStyle=second()?'#298164':'#d33825';ctx.font='bold 48px monospace';ctx.fillText(second()?'✓':'!',940,373)}
  if(won){ctx.fillStyle='#fffbec';ctx.fillRect(412,537,45,33);ctx.fillStyle='#298164';ctx.fillRect(421,553,6,6);ctx.fillRect(426,558,8,7);for(let n=0;n<4;n++)ctx.fillRect(431+n*4,553-n*4,7,7)}
  }
  const arr=[[p,true],[h,false]].sort((a,b)=>a[0].y-b[0].y);
+ puffs();
  for(const [pt,pet] of arr)person(pt,pet)
 }
 const ink='#1c203d',cream='#fff9df';
@@ -528,7 +537,7 @@ document.querySelectorAll('[data-key]').forEach(el=>{
 $('caption').onclick=()=>{if(!guided)command('a')};
 screenEl.addEventListener('pointerdown',e=>{const b=screenEl.getBoundingClientRect();tap((e.clientX-b.left)*384/b.width,(e.clientY-b.top)*307/b.height)});
 $('resume').onclick=()=>pause(false);
-$('reset').onclick=()=>{if(!resetAsk){resetAsk=true;$('reset').textContent='Confermi il riavvio?';return}pause(false);won=false;try{localStorage.removeItem('ludo.corsa');localStorage.removeItem('ludo.forno')}catch{}dialog=null;enter('town',0,2)};
+$('reset').onclick=()=>{if(!resetAsk){resetAsk=true;$('reset').textContent='Confermi il riavvio?';return}pause(false);won=false;try{localStorage.removeItem('ludo.corsa');localStorage.removeItem('ludo.forno');localStorage.removeItem('ludo.volo')}catch{}dialog=null;enter('town',0,2)};
 $('sound').onclick=()=>{
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  if(!audioCtx)audioCtx=new AC();audioCtx.resume();muted=!muted;
@@ -560,8 +569,9 @@ async function init(){
  try{const p=JSON.parse(localStorage.getItem('posillipo.demo.v1'));if(p&&['town','gym'].includes(p.scene)&&p.hero&&p.pal){scene=p.scene;hero=p.hero;pal=p.pal;won=!!p.won}}catch{}
  if(location.hash==='#palestra'){scene='gym';hero={x:1,y:1,dir:'up'};pal={x:1,y:2,dir:'up'};save()}
  const quick=['sfida.html','sfida','lotta.html','lotta'].includes(location.pathname.split('/').pop());
- selectMember(Number(localStorageSafe())||0,false);await Promise.all([loadSprite(scene),loadSprite('team')]);
+ selectMember(Number(localStorageSafe())||0,false);await Promise.all([loadSprite(scene),loadSprite('team'),loadSprite('ludo')]);
  if(quick)await Promise.all(['arena','pik','whi','act'].map(loadSprite));
+ if(second())loadFlight().catch(()=>{});
  ready=true;if(quick)await startBattle();else{draw();hint();if(/\/squadra(\.html)?$/.test(location.pathname))openTeam()}window.ludoReady=true;$('retry').hidden=true;
  Promise.allSettled(Object.keys(files).map(loadSprite));
  }catch(err){ready=false;console.error(err);say('POSILLIPO','Non riesco a caricare la mappa.');$('retry').hidden=false}

@@ -2,7 +2,7 @@
 const $=q=>document.querySelector(q),c=$('canvas').getContext('2d'),go=$('#go'),fire=$('#fire'),nav=$('nav'),pause=$('#pause'),card=$('section');
 const bg=new Image(),rider=new Image(),team=new Image(),ink='#141c38',yellow='#ffdc43',mint='#54fdb3';
 const FOE=11,CHARGE=2.3;
-let losses=0,flying=false,flyTimer=0,swipe=null;
+let losses=0,leaving=false,backTimer=0,swipe=null;
 let state='intro',t,hp,enemy,lane,x,target,boss,cool,hit,shock,spawn,move,ammo,bolt,end,flash,last=0,ac;
 function reset(){
  t=0;hp=8;enemy=FOE;lane=x=target=boss=0;cool=hit=shock=flash=end=0;move=3.7;spawn=1.1;ammo=[];bolt=null
@@ -21,13 +21,13 @@ function panel(mode,title,msg,button){
 function stop(){if(state==='run')panel('pause','In pausa','Snorlax si è appisolato al semaforo.','Riprendi')}
 pause.onclick=stop;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-// Vinta la corsa si passa al volo nella stessa pagina: così la musica parte da sola.
-function takeOff(){
- if(flying)return;flying=true;clearTimeout(flyTimer);window.Volo.start(ac)
+// Vinta la corsa si torna in palestra: il volo parte parlando con Gino.
+function backToGym(){
+ if(leaving)return;leaving=true;clearTimeout(backTimer);location.href='./index.html#palestra'
 }
 go.onclick=()=>{
  if(go.disabled)return;
- if(state==='win')return takeOff();
+ if(state==='win')return backToGym();
  try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
  if(state!=='pause')reset();
  state='run';nav.hidden=pause.hidden=false;card.hidden=true;beep(350,800,.2)
@@ -58,7 +58,7 @@ field.onpointermove=e=>{if(!swipe||swipe.done)return;const d=e.clientX-swipe.x;i
 field.onpointerup=()=>{if(swipe&&!swipe.done)input(0);swipe=null};
 field.onpointercancel=()=>swipe=null;
 window.onkeydown=e=>{
- if(e.repeat||flying)return;
+ if(e.repeat||leaving)return;
  if(e.key==='Escape')return state==='pause'?go.click():stop();
  if(['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key)){
  if(document.activeElement?.tagName==='A'&&e.key==='Enter')return;
@@ -68,7 +68,7 @@ window.onkeydown=e=>{
 function tick(d){
  if(state==='finish'){
  end+=d;shock=Math.max(0,shock-d);flash-=d;
- if(end>1.55){beep(530,1060,.4);panel('win','Consegna riuscita!','Il motorino si è ingolfato e Snorlax dorme sul manubrio. Ludo, sali sul tetto: Gino ti presta Lugia. Sa dove portarti!','Si vola!');flyTimer=setTimeout(takeOff,5200)}
+ if(end>1.55){beep(530,1060,.4);panel('win','Consegna riuscita!','Il motorino si è ingolfato e Snorlax dorme sul manubrio. Torna in palestra: Gino, il capopalestra, ti aspetta!','Torna in palestra');$('section a').hidden=true;backTimer=setTimeout(backToGym,5200)}
  return
  }
  if(state!=='run')return;
@@ -185,5 +185,5 @@ function draw(){
  for(let i=0;i<max;i++)box(X+8+i*126/max,39,126/max-1,10,i<val?col:'#48526e')
  }
 }
-function frame(now){if(flying)return;tick(Math.min(.05,(now-last)/1000));last=now;draw();requestAnimationFrame(frame)}
+function frame(now){if(leaving)return;tick(Math.min(.05,(now-last)/1000));last=now;draw();requestAnimationFrame(frame)}
 Promise.all([bg,rider,team].map((im,i)=>{im.src='art/'+['vicolo.webp','snorlax.webp','squadra.png'][i];return im.decode()})).then(()=>{go.disabled=false;go.textContent='Parti!';requestAnimationFrame(frame)}).catch(()=>{go.disabled=false;go.textContent='Ricarica';go.onclick=()=>location.reload()})

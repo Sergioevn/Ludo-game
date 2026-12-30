@@ -1,7 +1,7 @@
 # Ludo · La Lega della Pizza
 Regalo per Ludo, da giocare sul telefono in verticale. Finale: degustazione per due a Caiazzo (non svelarlo prima della fine).
 
-Percorso: index.html (Posillipo → palestra → ActonMan) → corsa.html (Snorlax) → volo nella stessa pagina → sorpresa.
+Percorso: index.html (Posillipo → palestra → ActonMan) → corsa.html (Snorlax) → di nuovo in palestra, si parla con Gino → volo nella stessa pagina → sorpresa.
 - `battle-v7.js`: mappe, dialoghi e lotta con ActonMan (`rivals` = attacchi).
 - `corsa.js`: corsa con Snorlax (`FOE` = PS, `CHARGE` = ricarica).
 - `src/volo.src.js`: volo con Lugia animato in 3D. I testi sono in cima, in `TXT`.
@@ -14,11 +14,21 @@ Prossimo passo: ricevere da Sergio le nuove frasi di Snorlax (quelle di ActonMan
 
 - Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. volo.js resta solo come versione classica di riserva.
 - Per compilare: npm i three esbuild mp4-muxer && npx esbuild src/volo-cinema.src.js --bundle --minify --format=iife --outfile=volo-cinema.js
-- Per adottarla: volo.html e corsa.html devono caricare volo-cinema.js al posto di volo.js; aggiungere il file ad `assets` e cambiare `version` in sw.js.
-- Per tornare indietro: rimettere volo.js in quei due file (commit git 1b815ee) e cambiare `version`.
+- Per tornare indietro: caricare volo.js al posto di volo-cinema.js in volo.html e in `loadFlight` (battle-v7.js) e cambiare `version`.
 - Luce della versione cinema: sole a 10 gradi, tramonto da 11 s, notte da 21 s con luna, stelle, finestre e lanterne. I tempi sono in `sky(t)` dentro src/cinema.js.
 
 ## Aggiornamento 17 · Schermata di ingresso
 
 - `ingresso.js`, caricato solo da index.html: notte su Napoli, il Vesuvio disegna uno spicchio di pizza, titolo e transizione verso il gioco. Frasi in `TXT`, tempi in `CUE`. Non compare al ritorno in palestra (index.html#palestra).
 - Per toglierla: eliminare la riga con ingresso.js da index.html e da sw.js, poi cambiare `version`.
+
+## Aggiornamento 21 · Nuova Ludo in azione
+
+- `art/ludo.png`: celle 40×40. Righe: fronte, lato, spalle, in groppa (0-1 spalle, 2-3 lato). Colonne: 0-1 ferma, 2-5 corsa, 6 posa (pugno in alto o calcio volante).
+- `battle-v7.js`: corsa a 4 fotogrammi con polvere, respiro da ferma e mossa speciale dopo 5,5 secondi (`ludoPose`, `STUNT`).
+- `ingresso.js`: alla sfida Ludo salta con il pugno in alto. Nel volo i capelli si muovono al vento.
+- Il disegno si rigenera con `python3 ludo-sprite.py` dentro `src/` (usa `src/art.py`).
+
+## Aggiornamento 22
+
+- Battuto Snorlax si torna in palestra. Il volo parte parlando con Gino (`takeOff` in battle-v7.js); la corsa non carica più il volo.

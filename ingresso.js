@@ -23,8 +23,12 @@ function text(s, y, z, k, cx = W / 2) { let x = Math.round(cx - (s.length * 6 - 
 const label = (s, y, z, k, cx) => { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) text(s, y + b, z, '#0a0b1c', (cx ?? W / 2) + a); text(s, y, z, k, cx); };
 
 // Ludo di spalle, sprite del gioco
-const COL = { k: '#21172a', h: '#46262a', m: '#743c2c', l: '#a45b33', f: '#f9ba82', g: '#ffd63c', s: '#59c6ee', b: '#187dbc', d: '#253049', a: '#545f2d', v: '#868549', w: '#fff8e4' };
-const LUDO = ['.....kkkkkk.....','...kkhhmmhhkk...','..khhmmllmmhhk..','.khhmmmmlmmhhhk.','.khmmhhhhhmhhhk.','.khmhhmmhhmmhhk.','khhhmhmmhhmmhhhk','khhmhmhhmmhhmhhk','khghhmhhhmhhhghk','khhhhmhhmhhhmhhk','khhmhhhhmhmmhhhk','khhhmhhmhhhhhmmk','khhhhmhhhhmhhmhk','khkfkhmhkhhksmhk','.kkfkkhkkkskfhk.','..kfkdddssdkfk..','..kkkaasbaakk...','...kkvskkvvkk...','....kaakkaak....','....kaakkaak....','....kwwkkwwk....','....kkkkkkkk....'];
+const LUDO = new Image(), RIM = {}; LUDO.src = 'art/ludo.png';
+function ludo(col, x, y, k, clip = 80) { // k = colore del contorno in controluce
+  if (!LUDO.complete || !LUDO.naturalWidth) return; const id = col + k; let r = RIM[id];
+  if (k && !r) { r = RIM[id] = document.createElement('canvas'); r.width = r.height = 40; const g = r.getContext('2d'); g.drawImage(LUDO, col * 40, 80, 40, 40, 0, 0, 40, 40); g.globalCompositeOperation = 'source-in'; g.fillStyle = k; g.fillRect(0, 0, 40, 40); }
+  if (k) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(r, x + a, y + b, 80, 80); c.drawImage(LUDO, col * 40, 80, 40, clip / 2, x, y, 80, clip);
+}
 
 function city() { // sfondo fermo: cielo, golfo, vulcano e tetti
   const g = back.getContext('2d'); back.width = W; back.height = H;
@@ -58,11 +62,13 @@ function night(t, on, zoom) {
     for (let i = 0; i < 34; i++) { const f = (rnd(i) + t * (.16 + rnd(i + 5) * .2)) % 1, [x, y] = path(f); box(x + (rnd(i + 8) - .5) * (14 + 70 * f), y, 1 + (i % 3 === 0), 1 + (i % 3 === 0), `rgba(255,${190 - f * 80 | 0},90,${(1 - f) * on})`); }
   }
   // cornicione e Ludo
-  const ry = H * .87, lx = cx - 24, ly = ry - 66; box(0, ry, W, H - ry + 60, '#0a0a1a'); box(0, ry, W, 3, '#3d3560'); box(0, ry + 6, W, 1, '#211e3d'); for (let x = 4; x < W; x += 18) box(x, ry + 9, 9, 14, '#131228');
-  const rim = on > 0 ? `rgba(255,150,80,${.45 + .4 * on})` : '#6f74ad'; LUDO.forEach((r, j) => [...r].forEach((z, i) => { if (COL[z]) box(lx + i * 3 - 1, ly + j * 3 - 1, 5, 5, rim); })); LUDO.forEach((r, j) => [...r].forEach((z, i) => { if (COL[z]) box(lx + i * 3, ly + j * 3, 3, 3, COL[z]); }));
+  const ry = H * .87, lx = cx - 24; let ly = ry - 67; box(0, ry, W, H - ry + 60, '#0a0a1a'); box(0, ry, W, 3, '#3d3560'); box(0, ry + 6, W, 1, '#211e3d'); for (let x = 4; x < W; x += 18) box(x, ry + 9, 9, 14, '#131228');
+  // da ferma i capelli si muovono; alla sfida salta con il pugno in alto
+  const hop = calm || state !== 'scena' ? 0 : clamp((ora() - CUE.sfida + .12) / .75), up = Math.round(Math.sin(hop * Math.PI) * 34), hero = state === 'scena' && ora() > CUE.sfida - .12, pose = hero ? 6 : calm ? 0 : Math.floor(t * 2.6) % 2, hx = lx - 16, hy = ry - 79 - up; ly -= up;
+  ludo(pose, hx, hy, on > .5 ? '#d9825a' : '#6f74ad');
   // mantello: una tovaglia a quadri al vento
   for (let j = 0; j < 15; j++) for (let i = 0; i < 12; i++) { const f = i / 11, wind = Math.sin(t * 5.2 - f * 4.2 + j * .12) * 4.4 * f, x = lx + 25 + i * 4.6 * (1 + j * .012), y = ly + 38 + j * (1.0 + 1.0 * f) * 1.12 + wind - f * 5 + j * .5; const q = (Math.floor(i / 2) + Math.floor(j / 3)) % 2; box(x, y, 6, 3, q ? '#d8322c' : i / 2 % 2 < 1 && j % 6 < 3 ? '#fff4e2' : '#f3a79c'); }
-  LUDO.slice(0, 14).forEach((r, j) => [...r].forEach((z, i) => { if (COL[z]) box(lx + i * 3, ly + j * 3, 3, 3, COL[z]); })); box(lx + 16, ly + 42, 17, 3, '#d8322c');
+  box(lx + 12, ly + 35, 24, 3, '#d8322c'); c.save(); c.beginPath(); c.rect(hx + 22, hy, 38, 58); c.clip(); ludo(pose, hx, hy, ''); c.restore();
   c.restore();
   if (!calm) { c.fillStyle = 'rgba(170,190,255,.30)'; for (let i = 0; i < 90; i++) { const v = 330 + rnd(i) * 170, y = (rnd(i + 7) * H + t * v) % (H + 20) - 10, x = (rnd(i + 3) * (W + 60) - t * 46 % (W + 60) + W + 60) % (W + 60) - 20; c.fillRect(x | 0, y | 0, 1, 6); } }
   const v = c.createRadialGradient(cx, H * .45, H * .25, cx, H * .5, H * .68); v.addColorStop(0, '#05060f00'); v.addColorStop(1, '#05060f88'); c.fillStyle = v; c.fillRect(0, 0, W, H);
@@ -85,6 +91,7 @@ function score() {
 const CUE = { fuoco: 1.5, nome: 3.9, titolo: 4.4, sfida: 5.5, via: 6.7, buio: 7.9, fine: 8.65 };
 
 let state = 'attesa', t = 0, last = performance.now(), clock = 0;
+const ora = () => t; // tempo della sequenza, diverso dall'orologio dello sfondo
 function size() { H = Math.round(W * clamp(innerHeight / Math.max(1, innerWidth), .55, 2.4)); cv.width = W; cv.height = H; back = back || document.createElement('canvas'); city(); snap = null; }
 function done() { state = 'finito'; removeEventListener('resize', size); removeEventListener('keydown', key, true); root.remove(); if (bus) { bus.gain.setTargetAtTime(0, ac.currentTime, .08); setTimeout(() => ac.close().catch(() => {}), 700); } }
 function tap() { if (state === 'attesa') { state = 'scena'; t = 0; score(); } else if (state === 'scena' && t > .5 && t < CUE.buio) { t = CUE.buio; if (bus) bus.gain.setTargetAtTime(0, ac.currentTime, .05); } }

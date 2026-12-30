@@ -1,4 +1,4 @@
-# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-19)
+# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-22)
 
 Questa è la versione di riferimento: riparti da questi file, non dallo ZIP precedente.
 È la stessa pubblicata nel repo Sergioevn/Ludo-game. I file ora stanno nella cartella principale, non più in dist/.
@@ -46,8 +46,7 @@ Per provare direttamente il volo, apri volo.html dal server locale. Per provare 
 
 - Pagina: volo-cinema.html. File: volo-cinema.js, src/volo-cinema.src.js, src/cinema.js. volo.js resta solo come versione classica di riserva.
 - Per compilare: npm i three esbuild mp4-muxer && npx esbuild src/volo-cinema.src.js --bundle --minify --format=iife --outfile=volo-cinema.js
-- Per adottarla: volo.html e corsa.html devono caricare volo-cinema.js al posto di volo.js; aggiungere il file ad `assets` e cambiare `version` in sw.js.
-- Per tornare indietro: rimettere volo.js in quei due file (commit git 1b815ee) e cambiare `version`.
+- Per tornare indietro: caricare volo.js al posto di volo-cinema.js in volo.html e in `loadFlight` (battle-v7.js) e cambiare `version`.
 - Luce della versione cinema: sole a 10 gradi, tramonto da 11 s, notte da 21 s con luna, stelle, finestre e lanterne. I tempi sono in `sky(t)` dentro src/cinema.js.
 
 ## Aggiornamento 16
@@ -66,3 +65,14 @@ Per provare direttamente il volo, apri volo.html dal server locale. Per provare 
 ## Aggiornamento 19
 
 - Squadra: solo Pikachu e Whimsicott. Tolti i pulsanti Posillipo, Palestra e Lotta. Sprite in art/squadra.png.
+
+## Aggiornamento 21 · Nuova Ludo in azione
+
+- `art/ludo.png`: celle 40×40. Righe: fronte, lato, spalle, in groppa (0-1 spalle, 2-3 lato). Colonne: 0-1 ferma, 2-5 corsa, 6 posa (pugno in alto o calcio volante).
+- `battle-v7.js`: corsa a 4 fotogrammi con polvere, respiro da ferma e mossa speciale dopo 5,5 secondi (`ludoPose`, `STUNT`).
+- `ingresso.js`: alla sfida Ludo salta con il pugno in alto. Nel volo i capelli si muovono al vento.
+- Il disegno si rigenera con `python3 ludo-sprite.py` dentro `src/` (usa `src/art.py`).
+
+## Aggiornamento 22
+
+- Battuto Snorlax si torna in palestra. Il volo parte parlando con Gino (`takeOff` in battle-v7.js); la corsa non carica più il volo.
