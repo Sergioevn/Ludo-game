@@ -1,4 +1,4 @@
-# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-18)
+# Ludo · La Lega della Pizza — versione aggiornata (cache ludo-demo-19)
 
 Questa è la versione di riferimento: riparti da questi file, non dallo ZIP precedente.
 È la stessa pubblicata nel repo Sergioevn/Ludo-game. I file ora stanno nella cartella principale, non più in dist/.
@@ -62,3 +62,7 @@ Per provare direttamente il volo, apri volo.html dal server locale. Per provare 
 ## Aggiornamento 18
 
 - sw.js: pagine e codice si aggiornano dalla rete, con la copia salvata come riserva. aggiorna.html ripulisce i file salvati e riapre il gioco.
+
+## Aggiornamento 19
+
+- Squadra: solo Pikachu e Whimsicott. Tolti i pulsanti Posillipo, Palestra e Lotta. Sprite in art/squadra.png.

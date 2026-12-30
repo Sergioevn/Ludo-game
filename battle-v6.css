@@ -76,8 +76,7 @@ h2{font-size:5cqw;margin:0 0 3cqw}.paper button{background:#216f70;color:white;w
 .row[aria-pressed=true]{background:#ffdf86;box-shadow:inset 0 0 0 .55cqw #ffad36,0 .6cqw #103848}
 .row[aria-pressed=true] i{background:#ce422c;border-color:#822e2e;box-shadow:inset 0 0 0 .52cqw #fff6cf}
 .row:disabled{opacity:.6}
-#routes{display:flex;gap:1.6cqw}
-#routes button,#choose{height:9cqw;flex:1;background:#173248;border-radius:1.6cqw;font:bold 3.6cqw ui-monospace,monospace;box-shadow:0 .7cqw #102435}
+#choose{height:9cqw;flex:1;background:#173248;border-radius:1.6cqw;font:bold 3.6cqw ui-monospace,monospace;box-shadow:0 .7cqw #102435}
 #choose{background:#c64232;color:#fff4d8;flex:none;margin-top:1cqw;font-size:4cqw;box-shadow:0 .7cqw #782f2d}
 #team button:active{transform:translateY(.5cqw)}
 @media(max-height:500px) and (orientation:landscape){#squad{font-size:3.3dvh;height:9dvh}#squad img{width:7dvh;height:7dvh}#team{gap:1cqw}}
